@@ -21,7 +21,8 @@ FILESET_URL=https://cdn.netbsd.org/pub/NetBSD/NetBSD-11.0/amd64/binary/sets
 
 for i in xbase xetc xfont xcomp xserver ; do
     echo "downloading $FILESET_URL/$i.tar.xz --> /$i.tar.xz"
-    curl -fL $FILESET_URL/$i.tar.xz -o /$i.tar.xz
+    curl -fL --retry 5 --retry-delay 10 --retry-all-errors \
+        $FILESET_URL/$i.tar.xz -o /$i.tar.xz
     echo "unpacking /$i.tar.xz"
     tar --unlink -xJf /$i.tar.xz -C /
 done

@@ -5,6 +5,20 @@ fdo_mirror() {
     echo -n "https://github.com/X11Libre/mirror.fdo.$name.git"
 }
 
+# run a network command, retrying on transient failures
+retry() {
+    local _retry_n=1
+    until "$@"; do
+        if [ $_retry_n -ge 5 ]; then
+            echo "giving up after $_retry_n attempts: $*"
+            return 1
+        fi
+        echo "attempt $_retry_n failed, retrying in 10s: $*"
+        _retry_n=$((_retry_n + 1))
+        sleep 10
+    done
+}
+
 clone_source() {
     local pkgname="$1"
     local url="$2"
@@ -14,9 +28,9 @@ clone_source() {
     if [ ! -f $pkgname/.git/config ]; then
         echo "need to clone $pkgname"
         if [ "$commit" ]; then
-            git clone $url $pkgname --branch=$ref
+            retry git clone $url $pkgname --branch=$ref
         else
-            git clone $url $pkgname --branch=$ref --depth 1
+            retry git clone $url $pkgname --branch=$ref --depth 1
         fi
     else
         echo "already cloned $pkgname"
