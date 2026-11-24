@@ -8,10 +8,10 @@ set -x
 
 export PATH="$PATH:/usr/sbin:/sbin:/usr/local/sbin"
 
-pkg_add -v pkgin
-pkgin update
+retry pkg_add -v pkgin
+retry pkgin update
 
-pkgin -y install \
+retry pkgin -y install \
     bash git pkgconf autoconf automake libtool xorgproto meson pixman xtrans \
     libxkbfile libxcvt libpciaccess font-util libepoll-shim libepoxy nettle \
     xkbcomp xcb-util libXcursor libXScrnSaver spice-protocol fontconfig \
